@@ -1,0 +1,8 @@
+6
+Lattice="20.0 0.0 0.0 0.0 20.0 0.0 0.0 0.0 20.0" Properties=species:S:1:pos:R:3 structure=trans-linear OH_O_angle_deg=166.8 molecules=2 molecule=h2o arrangement=hbond donor="atoms 0-2" acceptor="atoms 3-5" xc=pbe basis=ccpvdz R_OO_A=2.86 De_kcal=9.247 made_by=scripts/make_hbond_dimer.py pbc="F F F"
+O        8.73713250       9.79227242      10.00000000
+H        9.70542133       9.98581514      10.00000000
+H        8.35560551      10.69099486      10.00000000
+O       11.59376573       9.92219633      10.00000000
+H       11.64439449       9.30900514      10.76134660
+H       11.64439449       9.30900514       9.23865340

@@ -1,0 +1,18 @@
+{
+  "xc": "lda,vwn",
+  "basis": "ccpvdz",
+  "R_OO_A": 2.547,
+  "OH_O_angle_deg": 126.5,
+  "De_kcal": 13.682,
+  "scan_min_R": 2.7,
+  "dipole_au": [
+    -0.333,
+    0.1173,
+    -0.0
+  ],
+  "monomer_OH_sym": 3675.8,
+  "monomer_OH_asym": 3788.6,
+  "bonded_OH": 3460.4,
+  "bonded_shift": -215.4,
+  "monomer_bend": 1581.4
+}

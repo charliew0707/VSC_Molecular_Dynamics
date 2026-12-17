@@ -1,0 +1,26 @@
+{
+    "command": "run.py h2o_N2 pyscf --cavity --lam 0.2 --steps 20 --campaign 2026-12-17_method_timing --set xyz_file=geometries/h2o_N2_hbond_pbe_aug-cc-pvdz.xyz --set xc=b3lyp --set basis=aug-cc-pvdz --name hbond_b3lyp_aug-cc-pvdz_timing",
+    "started": "2026-12-17T14:57:01",
+    "host": "Charless-Air.lan",
+    "python": "/opt/anaconda3/envs/vsc/bin/python",
+    "code": {
+        "name": "cboamd",
+        "repo": "/Users/charleswade/Flick Group Code/cboamd",
+        "env": "/opt/anaconda3/envs/cboamd_public",
+        "commit": "89bc6dd",
+        "date": "2026-09-21 09:31:56 -0400",
+        "uncommitted_changes": false
+    },
+    "photon_start": {
+        "mode": "relaxed",
+        "formula": "qa0 = lambda (e.mu) / omega",
+        "dipole_au": [
+            0.97586,
+            -0.065757,
+            -0.0
+        ],
+        "qa0": 27.04247599013378,
+        "xc": "b3lyp",
+        "basis": "aug-cc-pvdz"
+    }
+}

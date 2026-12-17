@@ -1,0 +1,19 @@
+{
+  "xc": "b3lyp",
+  "basis": "ccpvdz",
+  "R_OO_A": 2.882,
+  "OH_O_angle_deg": 172.4,
+  "De_kcal": 8.277,
+  "scan_min_R": 2.9,
+  "dipole_au": [
+    0.921,
+    -0.1118,
+    -0.0
+  ],
+  "monomer_OH_sym": 3752.7,
+  "monomer_OH_asym": 3854.1,
+  "bonded_OH": 3647.6,
+  "bonded_shift": -105.1,
+  "monomer_bend": 1658.7,
+  "structure": "trans-linear"
+}

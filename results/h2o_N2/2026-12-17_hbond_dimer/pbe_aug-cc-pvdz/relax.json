@@ -1,0 +1,19 @@
+{
+  "xc": "pbe",
+  "basis": "aug-cc-pvdz",
+  "R_OO_A": 2.89,
+  "OH_O_angle_deg": 170.7,
+  "De_kcal": 5.281,
+  "scan_min_R": 2.9,
+  "dipole_au": [
+    0.967,
+    -0.0649,
+    0.0
+  ],
+  "monomer_OH_sym": 3690.3,
+  "monomer_OH_asym": 3803.4,
+  "bonded_OH": 3519.2,
+  "bonded_shift": -171.1,
+  "monomer_bend": 1584.9,
+  "structure": "trans-linear"
+}
