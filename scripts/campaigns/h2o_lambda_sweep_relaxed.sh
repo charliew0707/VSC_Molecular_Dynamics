@@ -9,9 +9,8 @@
 # half in your own terminal. Bare run alone ~10-15 min.
 #
 # 2026-12-17: the first attempt ran all 7 together alongside other jobs and was too
-# slow for a Claude background job; the 6 cavity runs were stopped at ~0.5 ps and are
-# left as they were (folders ..._nochi, incomplete; plot_h2o_sweep.py skips them).
-# The full cavity runs are named ..._2ps_nochi.
+# slow for a Claude background job; the 6 cavity runs were stopped at ~0.5 ps and
+# deleted (Charlie's OK). The full cavity runs are named ..._2ps_nochi.
 #
 # Usage (from the repo root, in the vsc env):
 #   bash scripts/campaigns/h2o_lambda_sweep_relaxed.sh cavity   # 6 cavity runs
