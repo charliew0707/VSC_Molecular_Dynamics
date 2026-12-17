@@ -77,6 +77,7 @@ python scripts/run.py <molecule> <driver> [--code cboamd|pdm] [--cavity] [--lam 
 | H₂O | PySCF, χ off | ~0.17 s | 7 runs × 800 steps in parallel ≈ 7 min |
 | H₂O | PySCF, χ on | ~0.8 s | batches of ≤ 3 × 800 steps ≈ 15 min |
 | 2 H₂O | PySCF, χ off | ~1.2 s | 800 steps ≈ 17 min alone (measured 2026-11-18, OMP=1) |
+| 2 H₂O H-bonded | PySCF B3LYP, χ off | ~0.78 s | 4000 steps ≈ 52 min alone, 4 threads (2026-12-17) |
 | 2 H₂O | PySCF, χ on | ~5.1 s | 800 steps ≈ 70 min: Charlie runs these himself |
 
 Frequency resolution = 33356 / (steps × dt[fs]) cm⁻¹: 800 steps → 83, 10,000 → 6.7.
@@ -130,6 +131,10 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
   PBE/aug-cc-pVDZ gives 5.3 but shifts −171). Dimer in cavity ≈ 4.4 s/step (cc-pVDZ),
   ≈ 9 s/step (aug-cc-pVDZ), measured with 5 jobs in parallel. Single-water bend work
   stays on LDA; compare like with like and put the method in `--name`.
+  **At 50 K the trans-linear H-bond lasts only 0.18 ps**: the dimer then rocks between
+  the two waters donating (~0.35 ps period), so the bonded O–H red shift averages away
+  (O–H bands 3735/3839, like free water). Use 10 K for a clean bonded O–H; analyse with
+  `scripts/hbond_dimer_md.py` (H-bond on/off, per-bond spectra).
 - **Molecules rotate** when the polarization is tilted from their dipole (H₂O strongly,
   CO₂ beyond ~45°), so tilted-cavity runs are not clean cos θ tests. H₂O swings back
   and forth (libration); quote the largest swing from `scripts/molecule_motion.py`. The
