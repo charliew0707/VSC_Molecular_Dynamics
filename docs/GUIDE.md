@@ -124,6 +124,7 @@ python scripts/run.py <molecule> <driver> [options]
 | `--name TAG` | append a tag to the folder name | none |
 | `--campaign NAME` | put the run in `runs/<molecule>/NAME/` (for sweeps; drops the date from each run name) | none |
 | `--dry-run` | print `in.json` and folder name only | off |
+| `--q0-zero` | start the photon at q = 0 (the old behaviour; folder gets `_q0zero`) | off: relaxed start |
 | `--no-ir` | don't run `infrared` afterwards | off |
 
 `--set` accepts JSON values: `--set steps=500`, `--set polar=true`,
@@ -281,6 +282,13 @@ leave open.
     The largest value should be x.
 - Converting cavity frequency: ω[a.u.] = ω[cm⁻¹] / 219474.63. `--omega` does this
   for you.
+- **Photon start.** Cavity runs with the pyscf driver start the photon *relaxed*,
+  q0 = λ(ê·μ)/ω, where μ is the dipole of the starting geometry from a PySCF single point
+  (same xc/basis as the run). `run.py` computes it and records it in `run_info.json`
+  under `photon_start`. Starting at q = 0 instead kicks a polar molecule (water) with
+  energy ½(λμ)², drives it 20–30× harder and shifts the polaritons by 10–50 cm⁻¹
+  (`reports/2026-11-18_weekly_report.pdf`). Use `--q0-zero` only to reproduce runs from
+  before 2026-11-18; `--set qa0=...` sets it by hand. Other drivers keep q = 0.
 
 ---
 

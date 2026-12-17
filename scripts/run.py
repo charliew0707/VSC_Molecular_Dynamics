@@ -19,6 +19,15 @@ Examples:
     python scripts/run.py co2 pyscf --set basis=augccpvdz --name bigbasis
     python scripts/run.py co2 nep --cavity --lam 0.1 0.2 --campaign 2026-10-02_sweep
     python scripts/run.py h2o pyscf --cavity --lam 0.1 --code pdm   # old code
+
+Photon start (since 2026-12-17): cavity runs with the pyscf driver start the photon
+*relaxed*, q0 = lambda (e.mu) / omega for each mode, with mu the dipole of the starting
+geometry from a PySCF single point (same xc/basis as the run) and e the unit
+polarization. The cavity energy (omega q - lambda e.mu)^2 / 2 then starts at its
+minimum instead of kicking the molecule. Recorded in run_info.json ("photon_start").
+--q0-zero restores the old q = 0 start (all runs before 2026-11-18; folder gets
+"_q0zero"); --set qa0=... sets it by hand. Other drivers keep q = 0 (CO2 has no
+permanent dipole, so it makes no difference there).
 """
 
 import argparse
@@ -123,11 +132,55 @@ def build_input(args, lam, code):
     return jdata, omega_cm
 
 
+_DIPOLES = {}
+
+
+def start_dipole(jdata):
+    """Dipole (a.u.) of the starting geometry from a PySCF single point, cached."""
+    key = (jdata["xyz_file"], jdata.get("xc", "lda,vwn"), jdata.get("basis", "ccpvdz"))
+    if key not in _DIPOLES:
+        from ase import io as aio
+        from pyscf import dft, gto
+        atoms = aio.read(key[0])
+        mol = gto.M(atom=[(s, p) for s, p in zip(atoms.get_chemical_symbols(), atoms.positions)],
+                    basis=key[2], unit="Angstrom", charge=0, spin=0, verbose=0)
+        mf = dft.RKS(mol)
+        mf.xc = key[1]
+        mf.kernel()
+        if not mf.converged:
+            sys.exit("relaxed start: PySCF single point did not converge; use --set qa0=... or --q0-zero")
+        _DIPOLES[key] = [float(x) for x in mf.dip_moment(unit="AU", verbose=0)]
+    return _DIPOLES[key]
+
+
+def photon_start(args, jdata):
+    """Set qa0 for a relaxed photon start; return the record for run_info.json."""
+    if not args.cavity:
+        return None
+    if "qa0" in jdata:
+        return {"mode": "set by hand", "qa0": jdata["qa0"]}
+    if args.q0_zero or args.driver != "pyscf":
+        why = "--q0-zero" if args.q0_zero else f"driver {args.driver} (no relaxed start)"
+        return {"mode": "q = 0", "reason": why}
+    import numpy as np
+    mu = np.array(start_dipole(jdata))
+    pols = np.array(jdata.get("lambda_vector", [[1, 0, 0]]), float)
+    pols /= np.linalg.norm(pols, axis=1, keepdims=True)
+    qa0 = [float(l * (e @ mu) / w) for l, e, w in
+           zip(jdata["lambda_photon"], pols, jdata["omega_photon"])]
+    jdata["qa0"] = qa0 if len(qa0) > 1 else qa0[0]
+    return {"mode": "relaxed", "formula": "qa0 = lambda (e.mu) / omega",
+            "dipole_au": [round(x, 6) for x in mu], "qa0": jdata["qa0"],
+            "xc": jdata.get("xc", "lda,vwn"), "basis": jdata.get("basis", "ccpvdz")}
+
+
 def run_dir_name(args, lam, omega_cm):
     # Inside a campaign folder the date lives on the campaign, not each run
     parts = [args.driver] if args.campaign else [datetime.date.today().isoformat(), args.driver]
     if args.cavity:
         parts += ["cav", f"w{omega_cm:g}", f"lam{lam:g}"]
+    if args.cavity and args.q0_zero:
+        parts.append("q0zero")
     if args.name:
         parts.append(args.name)
     return "_".join(parts)
@@ -151,6 +204,8 @@ def main():
                     help="override any in.json key, e.g. --set basis=augccpvdz")
     ap.add_argument("--name", help="extra tag appended to the run folder name")
     ap.add_argument("--campaign", help="group runs under runs/<molecule>/<campaign>/ (e.g. a sweep)")
+    ap.add_argument("--q0-zero", action="store_true",
+                    help="start the photon at q = 0 (old behaviour) instead of relaxed")
     ap.add_argument("--no-ir", action="store_true", help="skip the infrared spectrum step")
     ap.add_argument("--dry-run", action="store_true", help="print in.json and folder, don't run")
     args = ap.parse_args()
@@ -162,9 +217,12 @@ def main():
     lams = args.lam if args.cavity else [None]
     for lam in lams:
         jdata, omega_cm = build_input(args, lam, code)
+        start = photon_start(args, jdata)
         run_dir = REPO / "runs" / args.molecule / (args.campaign or "") / run_dir_name(args, lam, omega_cm)
 
         print(f"\n=== {run_dir.relative_to(REPO)}   [code: {args.code}]")
+        if start:
+            print(f"    photon start: {start['mode']}" + (f", qa0 = {start['qa0']}" if "qa0" in start else ""))
         if args.dry_run:
             print(json.dumps(jdata, indent=4))
             continue
@@ -179,7 +237,8 @@ def main():
                        "started": datetime.datetime.now().isoformat(timespec="seconds"),
                        "host": platform.node(),
                        "python": sys.executable,
-                       "code": code_commit(code)}, f, indent=4)
+                       "code": code_commit(code),
+                       "photon_start": start}, f, indent=4)
 
         steps = [[tool(code, "cboamd"), "-i", "in.json"]]
         if not args.no_ir:

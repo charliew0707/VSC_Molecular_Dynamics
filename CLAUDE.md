@@ -113,6 +113,9 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
   (q = 0) vs 271 / 354 (relaxed); ratio 1.57 vs 1.31 (√2 = 1.41). See
   `scripts/campaigns/h2o_relaxed_photon.sh` for how q0 is computed.
   At 4000 steps (relaxed): 1 H₂O Rabi 250, 2 H₂O 354 (first 1 ps), ratio 1.42 ≈ √2.
+  **Since 2026-12-17 `run.py` does the relaxed start itself** for pyscf cavity runs
+  (PySCF single-point dipole, recorded in `run_info.json` `photon_start`); `--q0-zero`
+  gives the old start (folder suffix `_q0zero`).
 - **Two aligned head-to-tail waters attract** (dipole–dipole): from R = 8 Å they touch
   (2.3 Å) at ~1.35 ps and bounce apart, doubling the spectral peaks. Analyse only the
   part of the run before contact (check separation with `scripts/molecule_motion.py`).
