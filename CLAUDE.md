@@ -145,7 +145,11 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
 
 - CO₂ NEP λ sweep reproduces the group's `tests/e2e/compare_with_bonini2024` branches
   exactly (e.g. λ = 0.1, χ on: LP 2105 / UP 2525, Ω_R = 420 cm⁻¹).
-- H₂O PySCF (LDA/cc-pVDZ, χ off) λ = 0.1: Ω_R = 125 cm⁻¹; Ω_R ≈ 1265·λ cm⁻¹.
+- H₂O PySCF (LDA/cc-pVDZ, χ off), **relaxed photon start, 4000 steps** (2026-12-17,
+  `results/h2o/2026-12-17_lambda_sweep_relaxed/`): Ω_R = 1239·λ cm⁻¹ (63/123/185/248/311/371
+  at λ = 0.05…0.3, each within 1.3 cm⁻¹ of the line), UP shifts slightly more than LP,
+  no overtones. The old q = 0, 800-step sweep gave ≈ 1265·λ (scatter 7 cm⁻¹, LP-heavy,
+  overtones up to 11% of the bend from the kick).
 
 ## Plots and reports
 

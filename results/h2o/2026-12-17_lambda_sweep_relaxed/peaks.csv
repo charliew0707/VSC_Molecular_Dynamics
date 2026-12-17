@@ -1,0 +1,8 @@
+run,lambda,steps,resolution_cm-1,resolved,LP_cm-1,UP_cm-1,Rabi_cm-1
+pyscf_bare,0.0,4000,16.7,True,1582,1582,0
+pyscf_cav_w1584_lam0.05_2ps_nochi,0.05,4000,16.7,True,1553,1615,63
+pyscf_cav_w1584_lam0.1_2ps_nochi,0.1,4000,16.7,True,1524,1647,123
+pyscf_cav_w1584_lam0.15_2ps_nochi,0.15,4000,16.7,True,1494,1680,185
+pyscf_cav_w1584_lam0.2_2ps_nochi,0.2,4000,16.7,True,1465,1713,248
+pyscf_cav_w1584_lam0.25_2ps_nochi,0.25,4000,16.7,True,1436,1747,311
+pyscf_cav_w1584_lam0.3_2ps_nochi,0.3,4000,16.7,True,1409,1780,371

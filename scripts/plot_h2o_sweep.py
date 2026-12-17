@@ -141,8 +141,15 @@ def plot_spectra(runs, out, color_series=COLOR, fname="ir_spectra.png", series="
         ax.set_yticks([])
         ax.grid(axis="y", visible=False)
     ax2.text(3840, 0.95, "sym. stretch\n(far from $\\omega_c$,\nnot split)", fontsize=8.5, color=INK2, va="top")
-    ax2.text(2520, len(runs) - 0.25, "LP+UP, 2LP, 2UP (anharmonic overtones)\ngrow with λ", fontsize=8.5,
-             color=INK2, va="top")
+    # Overtones/combinations (2LP, LP+UP, 2UP) between the bend and the stretch: up to
+    # ~11% of the bend in the q = 0 sweep (2026-10-02), ~1.5% (noise) with the relaxed
+    # photon start (2026-12-17), so they came from the large q = 0 kick.
+    over = max(r["amp"][(r["freq"] > 2700) & (r["freq"] < 3500)].max()
+               / r["amp"][(r["freq"] > BEND_BAND[0]) & (r["freq"] < BEND_BAND[1])].max()
+               for r in runs if r["lam"] > 0)
+    note = ("LP+UP, 2LP, 2UP (anharmonic overtones)\ngrow with λ" if over > 0.05 else
+            f"no overtones above noise (≤ {over:.0%} of the bend):\nlinear regime")
+    ax2.text(2520, len(runs) - 0.25, note, fontsize=8.5, color=INK2, va="top")
     ax1.set_ylabel("IR intensity (normalized to the bend, offset by λ)")
     fig.suptitle(rf"H₂O IR spectra in a cavity resonant with the bend ($\omega_c$ = {omega_c:.0f} cm⁻¹), "
                  f"PySCF, {series}, {runs[0]['steps']} steps ({runs[0]['res']:.0f} cm⁻¹ resolution)",
@@ -267,6 +274,11 @@ def main():
     runs = load_campaign(campaign, "nochi")
     chi = load_campaign(campaign, "chi")
     chi = chi if any(r["lam"] > 0 for r in chi) else []
+    # legends say how long the runs are (labels were written for the 800-step sweep)
+    global LABEL, CHI_LABEL
+    LABEL = LABEL.replace("800 steps", f"{runs[-1]['steps']} steps")
+    if chi:
+        CHI_LABEL = CHI_LABEL.replace("800 steps", f"{chi[-1]['steps']} steps")
     plot_spectra(runs, out)
     if chi:
         plot_spectra(chi, out, CHI_COLOR, "ir_spectra_chi.png", "χ included")
