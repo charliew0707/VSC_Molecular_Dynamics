@@ -1,0 +1,5 @@
+3
+Lattice="10.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0" Properties=species:S:1:pos:R:3 note="h2o-single-x.xyz relaxed with LDA/cc-pVDZ (BFGS fmax 0.001 eV/A), for scripts/harmonic_cavity.py" pbc="F F F"
+O        0.12836686       0.00000000       0.00000000
+H       -0.48332222       0.76163522      -0.00000000
+H       -0.48332222      -0.76163522       0.00000000

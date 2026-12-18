@@ -136,6 +136,17 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
   Single-water bend work stays on LDA; compare like with like and put the method in
   `--name`. Analyse dimer MD with `scripts/hbond_dimer_md.py` (H-bond on/off,
   per-bond spectra) and `scripts/spectrum_xyz.py`.
+- **Predict before running: `scripts/harmonic_cavity.py`** = exact linear model of the
+  same e-mode Hamiltonian (χ off): Hessian + one photon, coupling −ωλ∂μ/∂x, self-energy
+  λ²∂μ∂μᵀ; Hessian cached in `results/<mol>/harmonic/`. Matches the relaxed single-water
+  MD sweep within 3 cm⁻¹ at every λ. Dimer (B3LYP/aug, x = O···O axis): along x the
+  bonded O–H (3674) dominates the IR, the 155/183 cm⁻¹ H-bond modes are strong, the bends
+  are weak (~5%). Cavity at 3674: λ 0.05 → 3599/3746, 0.1 → 3526 + 3804/3913 (UP shared
+  with free O–H), 0.2 → LP **3391** / UP 4071. So a "3400" peak in a dimer cavity run is
+  the lower polariton, not an H-bond network band (liquid's 3400 needs ≳ 4 waters).
+- **Thermal starts for spectra: `scripts/normal_mode_start.py`** (kT in every normal mode)
+  rather than `add_velocities.py` (random Maxwell–Boltzmann draw leaves some modes
+  almost unexcited in a 6-atom cluster, so peak heights are random).
 - **Molecules rotate** when the polarization is tilted from their dipole (H₂O strongly,
   CO₂ beyond ~45°), so tilted-cavity runs are not clean cos θ tests. H₂O swings back
   and forth (libration); quote the largest swing from `scripts/molecule_motion.py`. The

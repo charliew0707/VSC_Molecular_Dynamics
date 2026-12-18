@@ -36,10 +36,19 @@
 # (O...O 2.911 A, De 4.71 kcal/mol, bonded O-H shift -122). So the cc-pVDZ dimer runs
 # are kept but superseded; H-bonded MD uses aug-cc-pVDZ (1.4 s/step alone, 4 threads).
 #
-# Mode "aug" (four runs, 2 threads each, overnight ~3-4 h), B3LYP/aug-cc-pVDZ:
-#   T10K bare, T50K bare           does the H-bond hold? bonded O-H in MD (harmonic 3674)
-#   T10K cavity at 3674            lambda 0.2, on the bonded O-H
-#   T50K cavity at 1627            lambda 0.2, on the bends (harmonic 1617 / 1638)
+# Mode "aug" (revised after the review on 2026-12-17; four runs, 2 threads each,
+# overnight ~3-4 h), B3LYP/aug-cc-pVDZ, starts from scripts/normal_mode_start.py
+# (every vibration gets kT, so peak heights follow IR strengths):
+#   NM10K bare                 does the H-bond hold? bonded O-H in MD (harmonic 3674)
+#   NM50K bare                 does it hold with more energy (H-bond dynamics)?
+#   NM10K cavity 3674, lam 0.1 linear model: 3526 (LP, 51% photon), 3804 / 3913 (UP shared
+#                              with the free O-H stretches)
+#   NM10K cavity 3674, lam 0.2 linear model: LP 3391 (51% photon), 3834, UP 4071
+#                              -> a "3400" peak here is the LOWER POLARITON, not the H-bond network
+# Predictions: python scripts/harmonic_cavity.py geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz.xyz \
+#                  b3lyp aug-cc-pvdz --omega 3674 --lam 0.05 0.1 0.2
+# The bend cavity was dropped: along x the dimer's bends have only ~5% of the bonded
+# O-H's IR strength, and at lam 0.2 the photon mixes with the 150-180 cm^-1 H-bond modes.
 #
 # Usage (from the repo root, in the vsc env):
 #   bash scripts/campaigns/h2o_N2_hbond_dimer.sh bare      # done
@@ -74,14 +83,14 @@ aug)
     export OMP_NUM_THREADS=2
     A="--steps 4000 --campaign $CAMPAIGN --set xc=b3lyp --set basis=aug-cc-pvdz"
     G=geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz
-    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T10K_s1.xyz \
-        --name hbond_b3lyp_aug_T10K_bare &
-    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T50K_s1.xyz \
-        --name hbond_b3lyp_aug_T50K_bare &
-    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T10K_s1.xyz \
-        --cavity --lam 0.2 --omega 3674 --name hbond_b3lyp_aug_T10K &
-    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T50K_s1.xyz \
-        --cavity --lam 0.2 --omega 1627 --name hbond_b3lyp_aug_T50K &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_NM10K_s1.xyz \
+        --name hbond_b3lyp_aug_NM10K_bare &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_NM50K_s1.xyz \
+        --name hbond_b3lyp_aug_NM50K_bare &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_NM10K_s1.xyz \
+        --cavity --lam 0.1 --omega 3674 --name hbond_b3lyp_aug_NM10K &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_NM10K_s1.xyz \
+        --cavity --lam 0.2 --omega 3674 --name hbond_b3lyp_aug_NM10K &
     echo "4 runs started (progress: tail runs/h2o_N2/$CAMPAIGN/*aug*/md.log)"
     wait
     echo "all done" ;;
