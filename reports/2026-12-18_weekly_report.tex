@@ -1,0 +1,488 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../results/}}
+
+\emergencystretch=3em
+\newcommand{\cm}{~cm$^{-1}$}
+\setlist[description]{leftmargin=1.2em, itemsep=2pt}
+
+\title{Two hydrogen-bonded water molecules in an infrared cavity\\[2pt]
+\large Weekly update, with a glossary and a review of methods}
+\author{Charlie Wade}
+\date{18 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+
+\begin{itemize}
+  \item \textbf{Question.} Our collaborators' experiment puts liquid water in an
+        infrared cavity, and the hydrogen-bond network is reported to reorganise. As the
+        smallest model of that, we put two water molecules joined by one hydrogen bond
+        (the water dimer) in a cavity tuned to the O--H stretch and asked: is there a peak
+        near 3400\cm{} in the IR spectrum, and does the cavity change the hydrogen bond?
+  \item \textbf{Answer on 3400\cm.} Yes, there is a peak at \textbf{3410\cm} at coupling
+        $\lambda=0.2$. It is the \emph{lower polariton}, a mixed light--matter state about
+        half photon, not a hydrogen-bond network band. Without the cavity the dimer has no
+        peak there (its hydrogen-bonded O--H is at 3693\cm{} in our method). An
+        independent harmonic calculation predicted it at 3405\cm{} before we ran it.
+  \item \textbf{Answer on the hydrogen bond.} In all four 2~ps runs (10~K and 50~K, with
+        and without the cavity) the hydrogen bond never broke and the O$\cdots$O distance,
+        bends and slow hydrogen-bond motions were identical with and without the cavity.
+        This is what the theory requires for our setup ($\chi$ off, classical nuclei):
+        such a cavity cannot change the equilibrium structure, only the dynamics
+        (Section~5, point~3).
+  \item \textbf{Method lessons.} (i) The relaxed photon start is now the default; the
+        single-water sweep redone with it gives $\Omega_R = 1239\,\lambda$\cm, linear to
+        1\cm. (ii) LDA is unusable for hydrogen bonds; B3LYP with the small cc-pVDZ basis
+        gives a false structure (a basis-set artefact), so the molecules swapped
+        roles in MD. \textbf{B3LYP/aug-cc-pVDZ} matches reference data and is the method
+        for hydrogen-bonded runs. (iii) A new linear (harmonic) cavity model reproduces
+        every MD peak to within 9\cm{}, once a known 0.5\% timestep shift of the MD is
+        included.
+  \item \textbf{Next.} Use the linear model for three- and four-water rings (where a
+        liquid-like 3400\cm{} band first appears), then $\chi$ on for the dimer, several
+        trajectories per condition, and the cavity-photon spectrum (what an experiment
+        measures).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Glossary: the words used in this report}
+
+This section defines every term used later, in the sense used here. Units: frequencies
+are given as wavenumbers in cm$^{-1}$ (1\cm{} $= 0.124$~meV $= 0.030$~THz); coupling
+strengths and dipoles are in atomic units (a.u.).
+
+\subsection*{Light and matter}
+\begin{description}
+  \item[Cavity mode.] A standing wave of the electromagnetic field between two mirrors,
+    with one frequency $\omega_c$ and one polarisation direction $\hat e$ (here $x$). We
+    model one mode as a harmonic oscillator with coordinate $q$ (``photon displacement'')
+    and momentum $p$.
+  \item[Coupling strength $\lambda$.] How strongly the cavity field acts on a molecular
+    dipole. $\lambda\propto 1/\sqrt{V}$, where $V$ is the volume the mode is squeezed into.
+    Values used here (0.05--0.3~a.u.) are far larger than a real infrared cavity gives
+    \emph{one} molecule; they stand in for the collective coupling of many molecules.
+  \item[Vibrational strong coupling (VSC).] The regime where a molecular vibration and a
+    cavity mode exchange energy faster than either loses it, so they no longer behave as
+    separate oscillators. Spectroscopically: one absorption peak splits into two, with a
+    splitting larger than the peak widths.
+  \item[Polariton.] A normal mode of the coupled molecule + cavity system: a mixture of a
+    vibration and the photon. With one vibration and one cavity mode there are two:
+    the \textbf{lower polariton (LP)} below and the \textbf{upper polariton (UP)} above
+    the original frequencies.
+  \item[Rabi splitting $\Omega_R$.] $\Omega_R = \omega_{\rm UP}-\omega_{\rm LP}$ when the
+    cavity is tuned to the vibration (resonance). For weak coupling,
+    $\Omega_R \approx \lambda\,|\partial\mu/\partial Q|$, where
+    $\partial\mu/\partial Q$ is how fast the dipole changes along the vibration $Q$
+    (mass-weighted). So a vibration with a strong IR band splits more.
+  \item[Detuning.] $\delta = \omega_c - \omega_{\rm vib}$. At $\delta\neq0$ the
+    polaritons are unequal mixtures; the one closer to $\omega_c$ is more photon-like.
+  \item[Photon fraction.] For each polariton, the share of its (normalised) eigenvector
+    on the photon coordinate, between 0 and 1. On resonance both polaritons are about
+    0.5. Called the squared Hopfield coefficient in the literature.
+  \item[Bright and dark modes; $\sqrt N$.] With $N$ identical molecules, only the
+    in-step combination of their vibrations (the bright mode) couples to the cavity; the
+    other $N-1$ combinations are dark. The bright mode's dipole is $\sqrt N$ times one
+    molecule's, so $\Omega_R \propto \sqrt N$ (tested last report: ratio 1.42 for two
+    separated waters, $\sqrt2=1.41$).
+  \item[Dipole self-energy (DSE).] The term $\tfrac12(\lambda\,\hat e\cdot\mu)^2$ in the
+    energy. It shifts the molecular frequencies slightly upward and makes the UP shift
+    a little more than the LP.
+  \item[Polarizability term $\chi$.] Whether the electrons are allowed to respond to the
+    cavity field. \textbf{$\chi$ off} (all runs here): the molecule's electronic
+    structure is the cavity-free one. \textbf{$\chi$ on}: the electronic response
+    screens the cavity, lowering its effective frequency to $\omega_c/\sqrt{1+\lambda^2\chi}$.
+\end{description}
+
+\subsection*{The model and the simulation}
+\begin{description}
+  \item[Cavity Born--Oppenheimer (CBO) MD.] Electrons are solved quantum mechanically at
+    each step (here with DFT); nuclei \emph{and} the photon coordinate $q$ move as
+    classical particles on the resulting energy surface. The group's code
+    \texttt{cboamd} does this. With $\chi$ off its energy is
+    \begin{equation}
+      E(x,q) = E_{\rm mol}(x) + \tfrac12\big(\omega_c\,q - \lambda\,\hat e\cdot\mu(x)\big)^2 ,
+      \label{eq:H}
+    \end{equation}
+    where $x$ are the nuclear positions and $\mu(x)$ the molecular dipole.
+  \item[Relaxed photon start.] Starting the photon at $q_0 = \lambda\,\hat e\cdot\mu/\omega_c$,
+    where the second term of Eq.~\eqref{eq:H} is zero. Starting at $q=0$ instead
+    injects energy $\tfrac12(\lambda\mu)^2$ at $t=0$ and drives a polar molecule far
+    harder than temperature does (last report).
+  \item[Linear regime.] Motions small enough that the energy is quadratic in all
+    displacements. Then frequencies do not depend on amplitude and there are no
+    overtones (peaks at sums of frequencies).
+  \item[Normal mode; Hessian.] The Hessian is the matrix of second derivatives of the
+    energy with respect to atomic positions. Its mass-weighted eigenvectors are the
+    normal modes (independent vibrations), and its eigenvalues give their frequencies.
+    The \textbf{harmonic approximation} keeps only this quadratic part;
+    \textbf{anharmonicity} is everything beyond it.
+  \item[IR spectrum from MD.] The classical absorption spectrum computed from the
+    molecular dipole $\mu(t)$ along the trajectory:
+    $A(\omega)\propto\omega^2\,|\tilde\mu(\omega)|^2$, with $\tilde\mu$ its Fourier
+    transform (all three components, window applied). This is the \emph{molecules'} IR
+    spectrum; an experiment measuring cavity transmission sees, roughly, the photon
+    fraction of each mode instead.
+  \item[Spectral resolution.] $33356/(\text{steps}\times\Delta t[\text{fs}])$\cm. Our
+    2~ps runs (4000 steps $\times$ 0.5~fs) resolve 17\cm; isolated peak \emph{positions}
+    are found to a few\cm{} with zero-padding.
+  \item[Velocity Verlet; timestep shift.] The integrator \texttt{cboamd} uses (via ASE).
+    For a harmonic mode it gives the frequency $\tilde\omega$ with
+    $\sin(\tilde\omega\Delta t/2)=\omega\Delta t/2$, i.e.\ about
+    $(\omega\Delta t)^2/24$ too high: $+0.5\%$ ($+19$\cm) for an O--H stretch at
+    $\Delta t=0.5$~fs, but only $+0.1\%$ for a bend. Energy is still conserved; only the
+    frequencies are slightly fast.
+  \item[Temperature of a small cluster.] ``10~K'' here means each of the 12 internal
+    vibrations of the dimer starts with energy $k_BT$ (\textbf{normal-mode start}). It is
+    not a thermostat; the energy then stays constant, and the printed instantaneous
+    temperature is lower (energy splits between kinetic and potential, and ASE divides
+    by all 18 atomic degrees of freedom).
+  \item[Classical nuclei.] Nuclei follow Newton's equations, so there is no zero-point
+    energy. Peaks therefore sit near harmonic values, not at the lower, measured
+    (anharmonic, quantum) values.
+\end{description}
+
+\subsection*{Electronic structure and hydrogen bonds}
+\begin{description}
+  \item[DFT and the functional.] Density functional theory gives the electronic energy
+    from an approximate \emph{exchange--correlation functional}. \textbf{LDA} (local
+    density approximation) is the simplest and overbinds; \textbf{PBE} (a GGA) adds the
+    density gradient; \textbf{B3LYP} (a hybrid) mixes in some exact exchange and is a
+    standard choice for water.
+  \item[Basis set.] The functions used to build electron orbitals. \textbf{cc-pVDZ} is a
+    small standard set; \textbf{aug-cc-pVDZ} adds diffuse (spatially extended) functions,
+    which matter for weak interactions such as hydrogen bonds.
+  \item[BSSE (basis-set superposition error).] In a small basis, each molecule in a
+    complex borrows the neighbour's basis functions to lower its own energy, which makes
+    molecules stick together too strongly, more so the closer they are. Diffuse
+    functions (aug-) largely remove it.
+  \item[Hydrogen bond (H-bond), donor, acceptor.] An O--H$\cdots$O contact: the
+    \textbf{donor} water points one H (the \textbf{bonded} H) at the lone pair of the
+    \textbf{acceptor} water's O. The donor's other O--H is \textbf{free}. Forming the bond
+    weakens the bonded O--H, so its stretch frequency drops: the \textbf{red shift}.
+  \item[Trans-linear and cyclic dimer.] The water dimer's true minimum is trans-linear
+    (one nearly straight H-bond, O$\cdots$O $\approx2.91$~\AA). A cyclic form with two
+    bent H-bonds is a saddle point about 0.7~kcal/mol higher; it is the route by which
+    the two waters swap donor and acceptor roles.
+  \item[The 3400\cm{} band.] The broad O--H stretch band of \emph{liquid} water, red
+    shifted from the free-molecule stretches (3657/3756\cm) by a network where each
+    molecule donates and accepts about two H-bonds, and the bonds strengthen each other
+    (cooperativity). Measured cluster values: dimer bonded O--H $\approx3600$\cm, cyclic
+    trimer $\approx3530$, cyclic tetramer $\approx3416$. A liquid-like band needs a ring
+    of about four waters.
+\end{description}
+
+% ---------------------------------------------------------------------------
+\section{Groundwork: relaxed photon start by default}
+
+\texttt{scripts/run.py} now computes $q_0=\lambda\,\hat e\cdot\mu/\omega_c$ itself for
+every PySCF cavity run (a single-point dipole with the run's own functional and basis)
+and records it in \texttt{run\_info.json}. To make the single-water reference consistent,
+the $\lambda$ sweep of one water's bend (LDA/cc-pVDZ, $\omega_c=1584$\cm, $\chi$ off) was
+redone with this start and 4000 steps (Fig.~\ref{fig:sweep}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{h2o/2026-12-17_lambda_sweep_relaxed/compare_q0.png}
+  \caption{One water, bend polaritons. Left: Rabi splitting against $\lambda$. Relaxed
+  start (green): $\Omega_R = 1239\,\lambda$\cm, every point within 1.3\cm{} of the line.
+  The old $q=0$, 800-step sweep (grey) scattered by 7\cm. Right: shift of LP and UP from
+  the bare bend; with the relaxed start the UP shifts slightly more, as the dipole
+  self-energy predicts. Overtones are $\le1.8\%$ of the bend (up to 11\% before): these
+  runs are in the linear regime.}
+  \label{fig:sweep}
+\end{figure}
+
+This sweep is now the single-water reference (it replaces $\approx1265\,\lambda$ from the
+$q=0$ sweep). One known imperfection: these runs start from
+\texttt{geometries/h2o-single-x.xyz}, which is slightly off the LDA minimum (that offset
+is what sets the molecule vibrating). It does not matter here: the results agree with
+the linear model to 2\cm{} (Section~4).
+
+% ---------------------------------------------------------------------------
+\section{Choosing a method for a hydrogen bond}
+
+\subsection*{Benchmarks of the static dimer}
+
+The dimer was optimised with five functional/basis combinations
+(\texttt{scripts/make\_hbond\_dimer.py}) and compared with reference values (accurate
+coupled-cluster calculations and experiment).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccl}
+\toprule
+Method & O$\cdots$O (\AA) & $D_e$ (kcal/mol) & O--H shift (cm$^{-1}$) & Structure\\
+\midrule
+LDA / cc-pVDZ       & 2.55 & 13.7 & $-215$ & bent, wrong\\
+PBE / cc-pVDZ       & 2.86 & 9.2  & $-156$ & trans-linear\\
+PBE / aug-cc-pVDZ   & 2.89 & 5.3  & $-171$ & trans-linear\\
+B3LYP / cc-pVDZ     & 2.88 & 8.3  & $-105$ & trans-linear (see below)\\
+\textbf{B3LYP / aug-cc-pVDZ} & \textbf{2.91} & \textbf{4.7} & $\mathbf{-122}$ & \textbf{trans-linear}\\
+\midrule
+Reference           & 2.91 & 5.0 & $\approx-90$ (harmonic) & trans-linear\\
+\bottomrule
+\end{tabular}
+\caption{Shift = dimer bonded O--H minus the same method's free-water symmetric stretch
+(harmonic), so each method is compared with itself.}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{h2o_N2/2026-12-17_hbond_dimer/methods.png}
+  \caption{Left: binding curve with rigid monomers. LDA binds almost three times too
+  strongly; cc-pVDZ basis sets overbind by $\sim$3--4~kcal/mol (BSSE). Right: O--H
+  stretches of the dimer relative to each method's own free water; grey band = accurate
+  harmonic shift.}
+\end{figure}
+
+\subsection*{The cc-pVDZ basis makes a false structure}
+
+Molecular dynamics with B3LYP/cc-pVDZ showed the hydrogen bond swapping between the two
+waters every few tenths of a picosecond, even at 10~K (Fig.~\ref{fig:rock}, top). The
+cause: in that basis the doubly H-bonded cyclic dimer is \textbf{0.32~kcal/mol below}
+the trans-linear one, so the molecules roll into it and back. With aug-cc-pVDZ the
+cyclic form is \textbf{0.70~kcal/mol above}, matching the literature ($\approx0.7$).
+BSSE favours the cyclic form because it has two close O--H$\cdots$O contacts. With
+aug-cc-pVDZ the bond holds (Fig.~\ref{fig:rock}, bottom). The two runs in the figure also
+differ in how they were started (random velocities vs normal-mode), so the
+basis-only evidence is the energy comparison above; the MD is consistent with it.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{h2o_N2/2026-12-17_hbond_dimer/hbond_ccpvdz_vs_aug.png}
+  \caption{Distances from each water's candidate H to the other's O, 10~K, no cavity.
+  Below 2.5~\AA{} (dotted) counts as an H-bond. Top: cc-pVDZ, the roles swap 11 times
+  in 2~ps. Bottom: aug-cc-pVDZ, water A donates throughout.}
+  \label{fig:rock}
+\end{figure}
+
+\textbf{Decision.} Hydrogen-bonded runs use B3LYP/aug-cc-pVDZ, i.e.\ the run options
+\texttt{--set xc=b3lyp} and \texttt{--set basis=aug-cc-pvdz}. The cc-pVDZ runs are kept, labelled,
+and marked superseded. Single-water bend work stays on LDA/cc-pVDZ, since it is
+validated and only compared with itself. Cost: 1.4~s per step alone on 4 threads.
+
+% ---------------------------------------------------------------------------
+\section{Predicting polaritons before running: the linear model}
+
+Expanding Eq.~\eqref{eq:H} to second order about the molecular minimum and the relaxed
+photon $q_0$ gives an exact linear model of the same Hamiltonian. In mass-weighted
+coordinates, with $K$ the molecular Hessian and $d=\partial(\hat e\cdot\mu)/\partial x$,
+the frequencies squared are the eigenvalues of
+\begin{equation}
+  A = \begin{pmatrix} K + \lambda^2 d\,d^{\mathsf T} & -\omega_c\lambda\, d\\
+                      -\omega_c\lambda\, d^{\mathsf T} & \omega_c^2 \end{pmatrix}.
+\end{equation}
+The top-left block contains the dipole self-energy, the off-diagonal block the
+light--matter coupling. (A term $\propto(\omega_c q_0-\lambda\mu_0)$ vanishes only because
+the photon starts relaxed: the relaxed start is exactly the expansion point.) The
+eigenvectors give each polariton's photon fraction and IR strength.
+\texttt{scripts/harmonic\_cavity.py} computes the Hessian and dipole derivatives once by
+finite differences (cached in \texttt{results/<mol>/harmonic/}); then any $\lambda$,
+$\omega_c$ and polarisation takes a second. With \texttt{--dt 0.5} it also prints the
+frequency velocity-Verlet MD will show.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{h2o_N2/2026-12-17_hbond_dimer/model_vs_md.png}
+  \caption{Every MD peak minus the linear model. Open: plain harmonic model; the O--H
+  peaks of the dimer sit 12--28\cm{} high. Filled: model at the $\Delta t=0.5$~fs Verlet
+  frequency; all 21 peaks agree within 9\cm{} (one water: within 2\cm; dimer: within
+  6\cm{} except one weak, mixed peak at $-9$). Grey band: $\pm$ half the resolution.}
+  \label{fig:model}
+\end{figure}
+
+What this establishes: (i) our low-temperature MD is in the linear regime, both for one
+water and for the dimer; (ii) we can predict where polaritons will be, and how
+photon-like and IR-bright, before spending hours of MD; (iii) the 0.5\% timestep shift
+is understood and is not a physics effect. It does not need a smaller timestep: the
+correction is exact for harmonic motion and $\Delta t=0.25$~fs would double the cost.
+
+% ---------------------------------------------------------------------------
+\section{The hydrogen-bonded dimer in the cavity}
+
+\subsection*{Setup}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Structure & trans-linear dimer, B3LYP/aug-cc-pVDZ minimum; $x$ = O$\cdots$O axis\\
+Electronic structure & PySCF B3LYP/aug-cc-pVDZ, $\chi$ off\\
+Cavity & one mode, polarisation $x$, $\omega_c=3674$\cm{} (harmonic bonded O--H)\\
+Photon start & relaxed, $q_0 = 6.22$ ($\lambda=0.1$), $12.44$ ($\lambda=0.2$)\\
+Nuclei start & normal-mode, $k_BT$ in each of 12 vibrations, 10~K or 50~K\\
+Length & 4000 steps $\times$ 0.5~fs = 2~ps (17\cm{} resolution)\\
+Runs & 10~K bare; 50~K bare; 10~K, $\lambda=0.1$; 10~K, $\lambda=0.2$\\
+Cost (4 runs at once, 2 threads each) & bare 4.3~s/step (4.8~h); cavity 9.7~s/step (10.8~h)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Why the O$\cdots$O axis and the bonded O--H: along $x$ the bonded O--H is by far the
+strongest IR band (the two bends have only $\sim$5\% of its strength), and it is the
+vibration most sensitive to the hydrogen bond. Energy was conserved in all four runs
+(fluctuation 0.6--1.3\%, drift $<0.11\%$).
+
+\subsection*{Results}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{h2o_N2/2026-12-17_hbond_dimer/cavity_aug_NM.png}
+  \caption{O--H region of the IR spectrum (solid) with the linear model's predictions
+  (dotted; height = IR strength along $x$). Top: no cavity, bonded O--H at 3693\cm{} and
+  free O--H stretches near 3900. Middle and bottom: the bonded O--H splits into polaritons.
+  The shaded band marks 3400\cm.}
+  \label{fig:dimer}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Run & MD peaks (cm$^{-1}$) & Model, Verlet (cm$^{-1}$) & Photon fraction & H-bond kept\\
+\midrule
+10~K, no cavity & 3693 (bonded), 3810, 3902 & 3692, 3810, 3896 & -- & 100\%\\
+50~K, no cavity & 3704 (bonded), 3804, 3900 & -- & -- & 100\%\\
+$\lambda=0.1$ & \textbf{3545} (LP), 3816, 3933 & 3542, 3825, 3935 & 0.51, 0.24, 0.20 & 100\%\\
+$\lambda=0.2$ & \textbf{3410} (LP), 3918, \textbf{4096} (UP) & 3405, 3917, 4097 & 0.51, 0.00, 0.41 & 100\%\\
+\bottomrule
+\end{tabular}
+\caption{All peaks and model values in \texttt{results/h2o\_N2/2026-12-17\_hbond\_dimer/peaks\_aug\_NM.csv}.
+At $\lambda=0.1$ the upper polariton's photon is shared between two modes that mix with
+the free O--H stretches, so a single ``UP'' is not well defined there.}
+\end{table}
+
+\subsection*{What the results mean}
+
+\begin{enumerate}[itemsep=3pt]
+  \item \textbf{The 3400\cm{} peak is the lower polariton.} At $\lambda=0.2$ the bonded
+        O--H (3693) and the photon (3674) mix into an LP at 3410\cm{} (51\% photon) and an
+        UP at 4096\cm. The splitting, 686\cm, is 2.8 times the single-water bend's at the
+        same $\lambda$ (248\cm), because the hydrogen-bonded O--H's dipole changes much
+        faster as it vibrates. So a 3400\cm{} feature in a small-cluster cavity
+        simulation is not, by itself, evidence of a hydrogen-bond network.
+  \item \textbf{The dimer alone has nothing near 3400\cm.} Its bonded O--H is red shifted
+        by $-122$\cm{} from the same method's free-water symmetric stretch (harmonic;
+        the MD shift is the same once both carry the timestep correction), far from the
+        liquid's $\approx-250$. One hydrogen bond is not a network.
+  \item \textbf{The cavity did not change the hydrogen bond.} O$\cdots$O averaged
+        2.914~\AA{} at 10~K in all three runs, and the bends (1617\cm) and the slow
+        H-bond motions (150, 183\cm) did not move. This is a theorem for our model, not a
+        coincidence: in Eq.~\eqref{eq:H}, for any nuclear positions the photon can relax to
+        make the cavity term zero, so the lowest energy at each $x$ is the cavity-free
+        $E_{\rm mol}(x)$. For classical nuclei and photon the same holds for the whole
+        thermal distribution (integrating out the photon gives a constant). The cavity
+        changes \emph{dynamics} (frequencies, which modes mix, how energy flows), never the
+        equilibrium structure, unless $\chi$ is on or the nuclei/photon are quantum.
+  \item \textbf{Temperature.} At 50~K the bonded O--H moves up to 3704\cm{} (+11) because
+        the H-bond is slightly longer on average (2.926~\AA, range 2.79--3.11). That is
+        the same direction as liquid water's O--H band shifting up on heating. The bond
+        still held for all 2~ps.
+  \item \textbf{Scale.} The experiment couples $\sim10^{10}$ molecules, each very
+        weakly; here two molecules are each coupled very strongly. Collective splittings
+        can be similar, but anything that depends on the coupling \emph{per molecule}
+        (such as the shift of the O--H itself, or energy flow) is hugely exaggerated
+        here. These runs model the polaritons, not the experiment.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Review: is what we did correct and best practice?}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{9.6cm}}
+\toprule
+Item & Status & Evidence / note\\
+\midrule
+Photon start & correct & Relaxed by default for PySCF cavity runs; $q_0$ recorded per run. Exactly the expansion point of the linear model.\\
+Energy conservation & correct & All runs: fluctuation $\lesssim1.3\%$, drift $<0.5\%$, using the full conserved energy including the photon (\texttt{check\_energy.py}).\\
+Method for H-bonds & correct & B3LYP/aug-cc-pVDZ matches O$\cdots$O, $D_e$ and the cyclic--linear gap. LDA and cc-pVDZ rejected, with the reasons recorded.\\
+Comparing like with like & correct & Shifts taken against the same method's free water; method in every run name.\\
+Starting geometry & correct (dimer); acceptable (one water) & Dimer starts at its minimum (max force 0.004~eV/\AA). The single-water sweep starts slightly off the LDA minimum; agrees with the model to 2\cm.\\
+Starting velocities & improved & Normal-mode starts give every vibration $k_BT$; the earlier random draws left some modes almost still, making peak heights random.\\
+Spectra & correct & All three dipole components with $\omega^2$ weight for clusters (\texttt{spectrum\_xyz.py}); \texttt{infrared -m ase} uses $x$ only, fine for a single aligned molecule.\\
+Timestep & understood & Verlet runs O--H stretches 0.5\% fast at 0.5~fs; corrected in comparisons, not a physics effect.\\
+Validation & strong & Linear model matches MD within 9\cm{} (21 peaks); CO$_2$ still reproduces the group's benchmark; $\sqrt2$ test passed.\\
+Statistics & limited & One trajectory per condition: frequencies are reliable, anything like a rate or probability needs several seeds.\\
+Reproducibility & good & Each campaign has a shell script and a plot script; \texttt{run\_info.json} records the command, code and commit; data in git.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Limitations to state whenever these results are shown.}
+(1) Classical nuclei: no zero-point energy, so peaks are near harmonic values and higher
+than experiment; compare shifts, not absolute numbers. (2) $\chi$ off: the cavity cannot
+change structure by construction. (3) Two molecules at large $\lambda$: per-molecule
+effects are exaggerated. (4) Our IR spectrum is the molecular dipole spectrum, not the
+cavity transmission an experiment measures. (5) 2~ps: 17\cm{} resolution, and no slow
+processes.
+
+% ---------------------------------------------------------------------------
+\section{Code: what each script does}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{5.4cm}p{10.2cm}}
+\toprule
+Script & Purpose\\
+\midrule
+\texttt{run.py} & Build \texttt{in.json}, make a fresh run folder, run \texttt{cboamd} (default code), relaxed photon start, record everything in \texttt{run\_info.json}.\\
+\texttt{make\_hbond\_dimer.py} & Optimise the dimer and monomer for a method; binding curve; harmonic frequencies.\\
+\texttt{harmonic\_cavity.py} & \textbf{New.} Exact linear cavity model: polariton frequencies, photon fraction, IR strength; \texttt{--dt} gives the MD (Verlet) frequency.\\
+\texttt{normal\_mode\_start.py} & \textbf{New.} Thermal start with $k_BT$ in every vibration.\\
+\texttt{spectrum\_xyz.py} & IR spectrum from all three dipole components; band peaks.\\
+\texttt{hbond\_dimer\_md.py} & H-bond on/off and donor swaps over time; spectra of single bonds and angles.\\
+\texttt{check\_energy.py} & Conservation of the full energy (molecule + photon).\\
+\texttt{plot\_h2o\_N2\_hbond\_cavity.py} & Fig.~\ref{fig:dimer} and \texttt{peaks\_aug\_NM.csv}.\\
+\texttt{plot\_report\_2026-12-18.py} & Figs.~\ref{fig:rock} and \ref{fig:model}.\\
+\texttt{campaigns/}\allowbreak\texttt{h2o\_N2\_hbond\_dimer.sh} & Re-creates every dimer run (modes \texttt{bare}, \texttt{next}, \texttt{aug}), with results in its header.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Recommended workflow for a new system:} (1) optimise the structure with the
+chosen method and check it against references; (2) run \texttt{harmonic\_cavity.py} to
+choose $\omega_c$, $\lambda$ and the polarisation and to predict the peaks; (3) make a
+normal-mode start; (4) time 20 steps, then run (long runs from my own terminal);
+(5) check energy, then compare spectra with the prediction.
+
+% ---------------------------------------------------------------------------
+\section{Where to go next}
+
+\begin{enumerate}[itemsep=3pt]
+  \item \textbf{Three- and four-water rings, linear model first.} Optimise the cyclic
+        trimer and tetramer with B3LYP/aug-cc-pVDZ and compute their Hessians (no MD).
+        This tests directly whether a band near 3400\cm{} appears as a network forms, and
+        how cavity polaritons form from a \emph{band} of hydrogen-bonded O--H stretches
+        rather than one. Cheapest real test of the network idea.
+  \item \textbf{$\chi$ on for the dimer.} The only way in our model for the cavity to
+        change the hydrogen-bond structure. Time 20 steps first; long runs from my
+        terminal.
+  \item \textbf{Cavity-photon spectrum.} Add the spectrum of $q(t)$ (from
+        \texttt{photon.dat}) to the analysis: closer to what an experiment measures.
+  \item \textbf{Several trajectories per condition} (3--5 seeds) before quoting any rate,
+        swap count or energy-flow time.
+  \item \textbf{Bigger clusters in MD} need a cheaper potential: ask Johannes about a
+        machine-learned water potential with dipoles (the group already uses NEP for
+        CO$_2$).
+\end{enumerate}
+
+\textbf{Questions for the group.} Which cavity frequency and which band does the
+experiment couple to? Is the reported reorganisation seen in the bands themselves or in
+dynamics (for example, energy relaxation)? This decides whether $\chi$ on, larger $N$, or
+nonequilibrium runs are the right next step.
+
+\end{document}
