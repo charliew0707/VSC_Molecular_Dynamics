@@ -1,0 +1,8 @@
+# Cyclic (doubly H-bonded) vs trans-linear water dimer, 2026-12-17.
+# Cyclic structure: lowest-Epot frame of runs/h2o_N2/2026-12-17_hbond_dimer/pyscf_hbond_b3lyp_ccpvdz_T10K_bare,
+# relaxed with BFGS (fmax 0.005 eV/A) using make_hbond_dimer.PySCFCalc -> cyclic_b3lyp_ccpvdz_relaxed.xyz.
+# Literature: cyclic form is a saddle ~0.7 kcal/mol ABOVE trans-linear.
+method,geometries,E_cyclic_minus_linear_meV,E_cyclic_minus_linear_kcal,cyclic_OO_A,note
+b3lyp/cc-pVDZ,each relaxed with b3lyp/cc-pVDZ,-13.9,-0.32,2.770,cyclic lower: BSSE artefact; MD rocks
+b3lyp/aug-cc-pVDZ,single points at the cc-pVDZ geometries,+73.9,+1.70,2.770,
+b3lyp/aug-cc-pVDZ,cyclic re-relaxed with aug (fmax 0.01) vs linear single point,+30.4,+0.70,2.853,matches literature ~0.7

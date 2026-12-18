@@ -1,4 +1,5 @@
 xc,basis,R_OO_A,OH_O_angle_deg,De_kcal,scan_min_R,monomer_OH_sym,monomer_OH_asym,bonded_OH,bonded_shift,monomer_bend,structure
+b3lyp,aug-cc-pvdz,2.911,172.1,4.712,2.9,3796.0,3905.8,3673.8,-122.2,1618.5,trans-linear
 b3lyp,ccpvdz,2.882,172.4,8.277,2.9,3752.7,3854.1,3647.6,-105.1,1658.7,trans-linear
 "lda,vwn",ccpvdz,2.547,126.5,13.682,2.7,3675.8,3788.6,3460.4,-215.4,1581.4,NOT trans-linear (bent/cyclic)
 pbe,aug-cc-pvdz,2.89,170.7,5.281,2.9,3690.3,3803.4,3519.2,-171.1,1584.9,trans-linear

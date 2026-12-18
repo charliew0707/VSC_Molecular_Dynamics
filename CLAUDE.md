@@ -78,6 +78,7 @@ python scripts/run.py <molecule> <driver> [--code cboamd|pdm] [--cavity] [--lam 
 | H₂O | PySCF, χ on | ~0.8 s | batches of ≤ 3 × 800 steps ≈ 15 min |
 | 2 H₂O | PySCF, χ off | ~1.2 s | 800 steps ≈ 17 min alone (measured 2026-11-18, OMP=1) |
 | 2 H₂O H-bonded | PySCF B3LYP, χ off | ~0.78 s | 4000 steps ≈ 52 min alone, 4 threads (2026-12-17) |
+| 2 H₂O H-bonded | PySCF B3LYP/aug-cc-pVDZ | ~1.4 s | 4000 steps ≈ 1.6 h alone, 4 threads; 4 runs × 2 threads: overnight |
 | 2 H₂O | PySCF, χ on | ~5.1 s | 800 steps ≈ 70 min: Charlie runs these himself |
 
 Frequency resolution = 33356 / (steps × dt[fs]) cm⁻¹: 800 steps → 83, 10,000 → 6.7.
@@ -123,18 +124,18 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
   Side by side (`--arrangement sidebyside`, shifted along y) they repel instead
   (8 → 11.6 Å in 2 ps) and librate ±22°: the usable arrangement for full runs.
   2 ps, λ = 0.2, relaxed: Rabi 340 (ratio 1.37 to one water, 248).
-- **Hydrogen-bonded water: don't use LDA** (2026-12-17, `scripts/make_hbond_dimer.py`,
-  `results/h2o_N2/2026-12-17_hbond_dimer/`). On the water dimer LDA/cc-pVDZ binds
-  13.7 kcal/mol (ref 5.0), O···O 2.55 Å (ref 2.91) and bends it out of the trans-linear
-  shape. **Chosen method for H-bonded clusters: B3LYP/cc-pVDZ** (`--set xc=b3lyp`):
-  O···O 2.88 Å, bonded O–H harmonic shift −105 (ref ≈ −90), binds 8.3 (basis error;
-  PBE/aug-cc-pVDZ gives 5.3 but shifts −171). Dimer in cavity ≈ 4.4 s/step (cc-pVDZ),
-  ≈ 9 s/step (aug-cc-pVDZ), measured with 5 jobs in parallel. Single-water bend work
-  stays on LDA; compare like with like and put the method in `--name`.
-  **At 50 K the trans-linear H-bond lasts only 0.18 ps**: the dimer then rocks between
-  the two waters donating (~0.35 ps period), so the bonded O–H red shift averages away
-  (O–H bands 3735/3839, like free water). Use 10 K for a clean bonded O–H; analyse with
-  `scripts/hbond_dimer_md.py` (H-bond on/off, per-bond spectra).
+- **Hydrogen-bonded water: don't use LDA, and don't use cc-pVDZ** (2026-12-17,
+  `scripts/make_hbond_dimer.py`, `results/h2o_N2/2026-12-17_hbond_dimer/`). LDA/cc-pVDZ
+  binds the dimer 13.7 kcal/mol (ref 5.0), O···O 2.55 Å (ref 2.91), bent shape.
+  B3LYP/cc-pVDZ looks fine at the minimum (2.88 Å, shift −105) but BSSE makes a
+  doubly H-bonded cyclic dimer 0.32 kcal/mol *lower* than trans-linear, so in MD the
+  H-bond rocks between the waters even at 10 K (first swap 0.2–0.3 ps): those runs
+  (`*_b3lyp_ccpvdz_*`) are kept but superseded. **Chosen method: B3LYP/aug-cc-pVDZ**
+  (`--set xc=b3lyp --set basis=aug-cc-pvdz`): O···O 2.911 Å, De 4.71 kcal/mol, bonded
+  O–H shift −122 (ref ≈ −90), cyclic form 0.70 kcal/mol above (lit. ≈ 0.7).
+  Single-water bend work stays on LDA; compare like with like and put the method in
+  `--name`. Analyse dimer MD with `scripts/hbond_dimer_md.py` (H-bond on/off,
+  per-bond spectra) and `scripts/spectrum_xyz.py`.
 - **Molecules rotate** when the polarization is tilted from their dipole (H₂O strongly,
   CO₂ beyond ~45°), so tilted-cavity runs are not clean cos θ tests. H₂O swings back
   and forth (libration); quote the largest swing from `scripts/molecule_motion.py`. The

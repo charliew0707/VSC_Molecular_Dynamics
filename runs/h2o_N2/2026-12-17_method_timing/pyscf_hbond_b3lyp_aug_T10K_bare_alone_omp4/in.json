@@ -1,0 +1,11 @@
+{
+    "steps": 20,
+    "timestep": 0.5,
+    "nphoton": 1,
+    "driver": "pyscf",
+    "xc": "b3lyp",
+    "basis": "aug-cc-pvdz",
+    "polar": false,
+    "xyz_file": "/Users/charleswade/Flick Group Code/VSC_Molecular_Dynamics/geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz_T10K_s1.xyz",
+    "photons": false
+}

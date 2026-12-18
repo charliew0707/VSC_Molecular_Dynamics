@@ -29,9 +29,22 @@
 #                         (one trajectory each, so only a first look; chaos makes single
 #                         trajectories diverge, real rates need several seeds)
 #
+# Result of "next" (2026-12-17): the 10 K run rocks too (first swap 0.28 ps). Cause: on
+# B3LYP/cc-pVDZ a doubly H-bonded cyclic dimer (O...O 2.77 A) lies 0.32 kcal/mol BELOW
+# trans-linear, a basis-set (BSSE) artefact. With B3LYP/aug-cc-pVDZ the cyclic form is
+# 0.70 kcal/mol ABOVE (literature ~0.7) and the dimer matches the references
+# (O...O 2.911 A, De 4.71 kcal/mol, bonded O-H shift -122). So the cc-pVDZ dimer runs
+# are kept but superseded; H-bonded MD uses aug-cc-pVDZ (1.4 s/step alone, 4 threads).
+#
+# Mode "aug" (four runs, 2 threads each, overnight ~3-4 h), B3LYP/aug-cc-pVDZ:
+#   T10K bare, T50K bare           does the H-bond hold? bonded O-H in MD (harmonic 3674)
+#   T10K cavity at 3674            lambda 0.2, on the bonded O-H
+#   T50K cavity at 1627            lambda 0.2, on the bends (harmonic 1617 / 1638)
+#
 # Usage (from the repo root, in the vsc env):
 #   bash scripts/campaigns/h2o_N2_hbond_dimer.sh bare      # done
-#   bash scripts/campaigns/h2o_N2_hbond_dimer.sh next
+#   bash scripts/campaigns/h2o_N2_hbond_dimer.sh next      # done (cc-pVDZ, superseded)
+#   bash scripts/campaigns/h2o_N2_hbond_dimer.sh aug
 # Then:
 #   python scripts/hbond_dimer_md.py runs/h2o_N2/2026-12-17_hbond_dimer/*
 #   python scripts/spectrum_xyz.py runs/h2o_N2/2026-12-17_hbond_dimer/* --plot
@@ -55,6 +68,21 @@ next)
     python scripts/run.py h2o_N2 pyscf $COMMON --set xyz_file=$XYZ \
         --cavity --lam 0.2 --omega 1665 --name hbond_b3lyp_ccpvdz_T50K &
     echo "3 runs started (progress: tail runs/h2o_N2/$CAMPAIGN/*/md.log)"
+    wait
+    echo "all done" ;;
+aug)
+    export OMP_NUM_THREADS=2
+    A="--steps 4000 --campaign $CAMPAIGN --set xc=b3lyp --set basis=aug-cc-pvdz"
+    G=geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T10K_s1.xyz \
+        --name hbond_b3lyp_aug_T10K_bare &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T50K_s1.xyz \
+        --name hbond_b3lyp_aug_T50K_bare &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T10K_s1.xyz \
+        --cavity --lam 0.2 --omega 3674 --name hbond_b3lyp_aug_T10K &
+    python scripts/run.py h2o_N2 pyscf $A --set xyz_file=${G}_T50K_s1.xyz \
+        --cavity --lam 0.2 --omega 1627 --name hbond_b3lyp_aug_T50K &
+    echo "4 runs started (progress: tail runs/h2o_N2/$CAMPAIGN/*aug*/md.log)"
     wait
     echo "all done" ;;
 esac

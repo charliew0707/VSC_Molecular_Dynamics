@@ -1,0 +1,15 @@
+{
+    "command": "run.py h2o_N2 pyscf --steps 20 --campaign 2026-12-17_method_timing --set xyz_file=geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz_T10K_s1.xyz --set xc=b3lyp --set basis=aug-cc-pvdz --name hbond_b3lyp_aug_T10K_bare_alone_omp4",
+    "started": "2026-12-17T22:14:00",
+    "host": "Charless-Air.lan",
+    "python": "/opt/anaconda3/envs/vsc/bin/python",
+    "code": {
+        "name": "cboamd",
+        "repo": "/Users/charleswade/Flick Group Code/cboamd",
+        "env": "/opt/anaconda3/envs/cboamd_public",
+        "commit": "89bc6dd",
+        "date": "2026-09-21 09:31:56 -0400",
+        "uncommitted_changes": false
+    },
+    "photon_start": null
+}

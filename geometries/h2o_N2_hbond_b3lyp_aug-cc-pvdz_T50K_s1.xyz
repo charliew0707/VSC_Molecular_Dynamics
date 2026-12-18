@@ -1,0 +1,8 @@
+6
+Lattice="20.0 0.0 0.0 0.0 20.0 0.0 0.0 0.0 20.0" Properties=species:S:1:pos:R:3:momenta:R:3 structure=trans-linear OH_O_angle_deg=172.1 molecules=2 molecule=h2o arrangement=hbond donor="atoms 0-2" acceptor="atoms 3-5" xc=b3lyp basis=aug-cc-pvdz R_OO_A=2.911 De_kcal=4.712 made_by=scripts/make_hbond_dimer.py source=h2o_N2_hbond_b3lyp_aug-cc-pvdz.xyz T_K=50.0 seed=1 T_internal_K=50.0 velocities_by=scripts/add_velocities.py pbc="F F F"
+O        8.55204440       9.80867802      10.00000000       0.12303278      -0.06951448       0.01391824
+H        9.52141276       9.88954892      10.00000000      -0.14738764       0.08146138       0.03566517
+H        8.22531683      10.71536652      10.00000000      -0.06918039       0.03453536      -0.00641814
+O       11.46297256       9.78212739      10.00000000       0.10379507      -0.03236794       0.02809474
+H       11.77468317       9.28463348      10.76643524      -0.07766951       0.01490328      -0.04616859
+H       11.77468317       9.28463348       9.23356476       0.06740971      -0.02901760      -0.02509142
