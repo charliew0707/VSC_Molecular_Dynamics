@@ -31,6 +31,9 @@ from ase.io import read
 REPO = Path(__file__).resolve().parents[1]
 C_CM_FS = 2.99792458e-5          # speed of light in cm/fs
 HB_R, HB_ANGLE = 2.5, 140.0
+# harmonic bonded O-H of the static B3LYP dimer, per basis (make_hbond_dimer.py /
+# harmonic_cavity.py). MD at dt = 0.5 fs runs O-H stretches ~19 cm^-1 faster (Verlet).
+HARMONIC_BONDED_OH = {"cc-pvdz": 3648, "aug-cc-pvdz": 3674}
 
 
 def angle(P, i, j, k):
@@ -61,6 +64,7 @@ def analyse(run):
     P = np.array([a.positions for a in traj])
     import json
     cfg = json.load(open(run / "in.json"))
+    basis = str(cfg.get("basis", "")).lower()
     dt = cfg["timestep"] * cfg["steps"] / (len(P) - 1)        # fs between saved frames
     t = np.arange(len(P)) * dt / 1000                            # ps
     hb = {"H1→O3 (start)": (dist(P, 1, 3), angle(P, 0, 1, 3)),
@@ -71,10 +75,10 @@ def analyse(run):
     switches = int(np.abs(np.diff(donor)).sum())
     first = t[np.argmax(donor == 1)] if (donor == 1).any() else None
 
-    coords = {"bonded O-H (O0-H1)": (dist(P, 0, 1), (3000, 4100)),
-              "free O-H (O0-H2)": (dist(P, 0, 2), (3000, 4100)),
-              "acceptor O-H (O3-H4)": (dist(P, 3, 4), (3000, 4100)),
-              "acceptor O-H (O3-H5)": (dist(P, 3, 5), (3000, 4100)),
+    coords = {"bonded O-H (O0-H1)": (dist(P, 0, 1), (3000, 4200)),
+              "free O-H (O0-H2)": (dist(P, 0, 2), (3000, 4200)),
+              "acceptor O-H (O3-H4)": (dist(P, 3, 4), (3000, 4200)),
+              "acceptor O-H (O3-H5)": (dist(P, 3, 5), (3000, 4200)),
               "donor bend (H1-O0-H2)": (angle(P, 1, 0, 2), (1400, 1900)),
               "acceptor bend (H4-O3-H5)": (angle(P, 4, 3, 5), (1400, 1900)),
               "O...O": (dist(P, 0, 3), (30, 1000))}
@@ -115,11 +119,13 @@ def analyse(run):
     for name, c in (("bonded O-H (O0-H1)", "#2a78d6"), ("free O-H (O0-H2)", "0.55"),
                     ("acceptor O-H (O3-H4)", "#eb6834")):
         f, a = spectrum(coords[name][0], dt)
-        m = (f > 3400) & (f < 4100)
+        m = (f > 3300) & (f < 4200)
         ax[1].plot(f[m], a[m] / a[m].max(), color=c, lw=1.3, label=name)
-    ax[1].axvline(3648, color="#2a78d6", ls="--", lw=0.8)
-    ax[1].text(3643, 0.95, "harmonic bonded O–H\n(static dimer, 3648)", ha="right", va="top",
-               fontsize=8, color="#2a78d6")
+    ref = HARMONIC_BONDED_OH.get(basis)
+    if ref:
+        ax[1].axvline(ref, color="#2a78d6", ls="--", lw=0.8)
+        ax[1].text(ref - 5, 0.55, f"harmonic bonded O–H\n(static dimer, {basis}, {ref})",
+                   ha="right", va="top", fontsize=8, color="#2a78d6")
     ax[1].set_xlabel("frequency (cm⁻¹)")
     ax[1].set_ylabel("bond-length spectrum")
     ax[1].set_yticks([])

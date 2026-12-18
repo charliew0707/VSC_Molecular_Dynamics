@@ -289,6 +289,16 @@ leave open.
   energy ½(λμ)², drives it 20–30× harder and shifts the polaritons by 10–50 cm⁻¹
   (`reports/2026-11-18_weekly_report.pdf`). Use `--q0-zero` only to reproduce runs from
   before 2026-11-18; `--set qa0=...` sets it by hand. Other drivers keep q = 0.
+- **Predict before running.** `scripts/harmonic_cavity.py GEOM XC BASIS --omega CM
+  --lam ... --dt 0.5` gives the polariton frequencies (and photon fraction) of the
+  same Hamiltonian in the linear limit, in seconds once its Hessian is cached. With
+  `--dt` it also prints what velocity-Verlet MD at that timestep will show (O–H
+  stretches come out ~0.5% high at 0.5 fs). Low-temperature MD has matched it within
+  a few cm⁻¹ for one water and for the H-bonded dimer.
+- **Clusters (2+ molecules).** Start from `scripts/normal_mode_start.py` (kT in every
+  vibration) and read spectra with `scripts/spectrum_xyz.py` (all three dipole
+  components), since `infrared -m ase` uses x only. For the H-bonded dimer,
+  `scripts/hbond_dimer_md.py` tracks the H-bond and gives per-bond spectra.
 
 ---
 

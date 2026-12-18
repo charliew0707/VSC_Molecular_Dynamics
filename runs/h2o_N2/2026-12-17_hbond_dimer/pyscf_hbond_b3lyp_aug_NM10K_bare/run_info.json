@@ -1,0 +1,15 @@
+{
+    "command": "run.py h2o_N2 pyscf --steps 4000 --campaign 2026-12-17_hbond_dimer --set xc=b3lyp --set basis=aug-cc-pvdz --set xyz_file=geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz_NM10K_s1.xyz --name hbond_b3lyp_aug_NM10K_bare",
+    "started": "2026-12-17T22:33:12",
+    "host": "Charless-Air.lan",
+    "python": "/opt/anaconda3/envs/vsc/bin/python",
+    "code": {
+        "name": "cboamd",
+        "repo": "/Users/charleswade/Flick Group Code/cboamd",
+        "env": "/opt/anaconda3/envs/cboamd_public",
+        "commit": "89bc6dd",
+        "date": "2026-09-21 09:31:56 -0400",
+        "uncommitted_changes": false
+    },
+    "photon_start": null
+}

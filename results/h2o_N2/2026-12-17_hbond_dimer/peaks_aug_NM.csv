@@ -1,0 +1,10 @@
+run,lam,md_peak,md_height,model_harmonic,model_md_dt05,md_minus_model,photon_fraction,model_ir_x_rel
+pyscf_hbond_b3lyp_aug_NM10K_bare,0.0,3693,1.0,3674,3692,1,0.0,1.0
+pyscf_hbond_b3lyp_aug_NM10K_bare,0.0,3810,0.031,3789,3810,0,0.0,0.01
+pyscf_hbond_b3lyp_aug_NM10K_bare,0.0,3902,0.31,3874,3896,6,0.0,0.21
+pyscf_cav_w3674_lam0.1_hbond_b3lyp_aug_NM10K,0.1,3545,0.392,3526,3542,3,0.51,0.48
+pyscf_cav_w3674_lam0.1_hbond_b3lyp_aug_NM10K,0.1,3816,0.096,3804,3825,-9,0.24,0.19
+pyscf_cav_w3674_lam0.1_hbond_b3lyp_aug_NM10K,0.1,3933,1.0,3913,3935,-2,0.2,0.53
+pyscf_cav_w3674_lam0.2_hbond_b3lyp_aug_NM10K,0.2,3410,0.298,3391,3405,5,0.51,0.42
+pyscf_cav_w3674_lam0.2_hbond_b3lyp_aug_NM10K,0.2,3918,0.242,3895,3917,1,0.0,0.0
+pyscf_cav_w3674_lam0.2_hbond_b3lyp_aug_NM10K,0.2,4096,1.0,4071,4097,-1,0.41,0.8

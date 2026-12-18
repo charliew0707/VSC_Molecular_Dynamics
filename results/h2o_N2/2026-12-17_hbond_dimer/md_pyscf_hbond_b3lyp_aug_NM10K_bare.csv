@@ -1,0 +1,8 @@
+coordinate,mean,peaks
+bonded O-H (O0-H1),0.9727,3693(1.0)
+free O-H (O0-H2),0.9638,3895(1.0)
+acceptor O-H (O3-H4),0.9655,3916(1.0) 3808(0.97)
+acceptor O-H (O3-H5),0.9655,3808(1.0) 3916(1.0)
+donor bend (H1-O0-H2),105.0704,1640(1.0)
+acceptor bend (H4-O3-H5),105.1063,1622(1.0)
+O...O,2.9142,179(1.0)

@@ -79,6 +79,7 @@ python scripts/run.py <molecule> <driver> [--code cboamd|pdm] [--cavity] [--lam 
 | 2 H₂O | PySCF, χ off | ~1.2 s | 800 steps ≈ 17 min alone (measured 2026-11-18, OMP=1) |
 | 2 H₂O H-bonded | PySCF B3LYP, χ off | ~0.78 s | 4000 steps ≈ 52 min alone, 4 threads (2026-12-17) |
 | 2 H₂O H-bonded | PySCF B3LYP/aug-cc-pVDZ | ~1.4 s | 4000 steps ≈ 1.6 h alone, 4 threads; 4 runs × 2 threads: overnight |
+| 2 H₂O H-bonded, cavity | PySCF B3LYP/aug-cc-pVDZ | ~2.3× bare | 4 runs × 2 threads (2026-12-18): bare 4.3 s/step (4.8 h), cavity 9.7 s/step (10.8 h) |
 | 2 H₂O | PySCF, χ on | ~5.1 s | 800 steps ≈ 70 min: Charlie runs these himself |
 
 Frequency resolution = 33356 / (steps × dt[fs]) cm⁻¹: 800 steps → 83, 10,000 → 6.7.
@@ -100,7 +101,9 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
   5–7 = a second dipole.
 - **`md.log` Etot excludes the cavity.** Conserved H = Etot + ½p² + ½(1+λ²χ)·ea²
   (p, ea from `photon.dat` cols 3–4). Use `scripts/check_energy.py`; ~1% fluctuation and
-  < 0.5% drift is good. dt = 0.5 fs is fine.
+  < 0.5% drift is good. dt = 0.5 fs is fine, but velocity Verlet runs fast modes slightly
+  fast: ω_MD = (2/dt)·arcsin(ω·dt/2), +0.5% (+19 cm⁻¹) for an O–H stretch at 3674, only
+  +1.6 for a bend. Compare MD O–H peaks with `harmonic_cavity.py --dt 0.5`.
 - **χ (polarizability) on** screens the cavity to ω_c/√(1+λ²χ), red-detuning it. One
   polariton dominates and the other can be too weak to see in short runs. The group's
   "resonant" variant scales ω_c by √(1+λ²χ).
@@ -144,6 +147,12 @@ else `dipole.dat.gz`. Runs committed before 2026-10-02 still have older tracked 
   are weak (~5%). Cavity at 3674: λ 0.05 → 3599/3746, 0.1 → 3526 + 3804/3913 (UP shared
   with free O–H), 0.2 → LP **3391** / UP 4071. So a "3400" peak in a dimer cavity run is
   the lower polariton, not an H-bond network band (liquid's 3400 needs ≳ 4 waters).
+  **MD confirms it (2026-12-18, `aug` mode, `results/h2o_N2/2026-12-17_hbond_dimer/
+  cavity_aug_NM.png`, `peaks_aug_NM.csv`):** H-bond held 100% of 2 ps in all four runs
+  (10 K, 50 K, cavity λ 0.1/0.2; no swaps), bonded O–H 3693 at 10 K, 3704 at 50 K;
+  λ 0.1 → 3545 / 3816 / 3933, λ 0.2 → **LP 3410** / UP 4096. Every MD peak is within
+  9 cm⁻¹ of the Verlet-corrected linear model (most ≤ 6). With χ off the cavity leaves
+  O···O (2.914 Å), bends and H-bond modes unchanged.
 - **Thermal starts for spectra: `scripts/normal_mode_start.py`** (kT in every normal mode)
   rather than `add_velocities.py` (random Maxwell–Boltzmann draw leaves some modes
   almost unexcited in a 6-atom cluster, so peak heights are random).

@@ -50,10 +50,20 @@
 # The bend cavity was dropped: along x the dimer's bends have only ~5% of the bonded
 # O-H's IR strength, and at lam 0.2 the photon mixes with the 150-180 cm^-1 H-bond modes.
 #
+# Result of "aug" (2026-12-18; bare runs 4.8 h, cavity runs 10.8 h, 4 x 2 threads):
+#   energy ok in all (fluct 0.6-1.3%, drift < 0.11%). The H-bond holds 100% of the 2 ps
+#   in every run (no swaps; O...O 2.914 A mean at 10 K, 2.926 at 50 K, range 2.79-3.11).
+#   Bonded O-H 3693 (10 K), 3704 (50 K: weaker average H-bond, blue shift). Bends 1617.
+#   Cavity lam 0.1: 3545 / 3816 / 3933.  lam 0.2: LP 3410, UP 4096 (+ free O-H 3918).
+#   All within 9 cm^-1 of the linear model once the dt = 0.5 fs Verlet shift (+0.5% at
+#   3674) is applied: python scripts/harmonic_cavity.py ... --dt 0.5. The cavity (chi off)
+#   leaves O...O, bends and H-bond modes unchanged.
+#   Figures: python scripts/plot_h2o_N2_hbond_cavity.py -> cavity_aug_NM.png, peaks_aug_NM.csv
+#
 # Usage (from the repo root, in the vsc env):
 #   bash scripts/campaigns/h2o_N2_hbond_dimer.sh bare      # done
 #   bash scripts/campaigns/h2o_N2_hbond_dimer.sh next      # done (cc-pVDZ, superseded)
-#   bash scripts/campaigns/h2o_N2_hbond_dimer.sh aug
+#   bash scripts/campaigns/h2o_N2_hbond_dimer.sh aug       # done 2026-12-18
 # Then:
 #   python scripts/hbond_dimer_md.py runs/h2o_N2/2026-12-17_hbond_dimer/*
 #   python scripts/spectrum_xyz.py runs/h2o_N2/2026-12-17_hbond_dimer/* --plot

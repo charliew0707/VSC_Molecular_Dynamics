@@ -26,6 +26,12 @@ Usage:
     e.g. python scripts/harmonic_cavity.py geometries/h2o_N2_hbond_b3lyp_aug-cc-pvdz.xyz \
              b3lyp aug-cc-pvdz --omega 3674 --lam 0.05 0.1 0.2
 The geometry must be a minimum for the chosen method (check the printed max force).
+
+--dt FS also prints the frequencies MD will show with velocity Verlet at that timestep:
+Verlet runs a harmonic mode at w_MD = (2/dt) arcsin(w dt/2), i.e. slightly fast. At
+dt = 0.5 fs that is +0.5% (+19 cm^-1) at 3674 but only +1.6 at 1617, so compare O-H
+stretches from MD with these, not with the plain harmonic numbers (2026-12-18: the
+B3LYP/aug dimer MD matched the corrected numbers within 4 cm^-1, bare and in the cavity).
 """
 
 import argparse
@@ -38,6 +44,7 @@ REPO = Path(__file__).resolve().parents[1]
 BOHR = 0.529177210903            # A
 AMU_ME = 1822.888486             # electron masses per amu
 AU_CM = 219474.6313705           # hartree -> cm^-1
+C_CM_FS = 2.99792458e-5          # speed of light, cm/fs
 DELTA = 0.01                     # A
 
 
@@ -84,6 +91,12 @@ def hessian(geom, xc, basis):
     return atoms, H, D, fmax, cache
 
 
+def verlet(freq_cm, dt_fs):
+    """Frequency (cm^-1) velocity Verlet with timestep dt_fs gives a harmonic mode of freq_cm."""
+    w = 2 * np.pi * C_CM_FS * np.asarray(freq_cm, float)
+    return 2 / dt_fs * np.arcsin(np.clip(w * dt_fs / 2, -1, 1)) / (2 * np.pi * C_CM_FS)
+
+
 def polaritons(atoms, H, D, lam, omega_cm, pol):
     m = np.repeat(atoms.get_masses() * AMU_ME, 3) ** -0.5
     d = (D @ pol) * m                                             # mass-weighted d(e.mu)/dx
@@ -110,6 +123,7 @@ def main():
     ap.add_argument("--lam", type=float, nargs="+", default=[0.05, 0.1, 0.2])
     ap.add_argument("--pol", default="x")
     ap.add_argument("--show", type=float, default=0.02, help="list modes with photon content above this")
+    ap.add_argument("--dt", type=float, help="MD timestep (fs): also print what velocity Verlet will show")
     a = ap.parse_args()
     pol = np.eye(3)["xyz".index(a.pol)]
     atoms, H, D, fmax, cache = hessian(a.geom, a.xc, a.basis)
@@ -124,6 +138,12 @@ def main():
         rows = [(fr, p) for fr, p in zip(f, ph) if p > a.show]
         print(f"  lam = {lam:<5g} omega_c = {a.omega:.0f}:  "
               + ", ".join(f"{fr:.0f} ({p:.2f})" for fr, p in rows) + "   [freq (photon fraction)]")
+        if a.dt:
+            print(f"      MD at dt = {a.dt:g} fs (Verlet): "
+                  + ", ".join(f"{verlet(fr, a.dt):.0f}" for fr, _ in rows))
+    if a.dt:
+        print(f"  no cavity, MD at dt = {a.dt:g} fs (Verlet): "
+              + ", ".join(f"{verlet(f, a.dt):.0f}" for f, _ in vib))
 
 
 if __name__ == "__main__":

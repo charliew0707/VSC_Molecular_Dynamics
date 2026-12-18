@@ -11,7 +11,7 @@ The w^2 matters for clusters: without it, slow large-amplitude intermolecular mo
 It reads dipole.dat (cols 2-4), else dipole.dat.gz.
 
 Prints the main peaks in each band (intermolecular < 1000, bend 1300-1900, O-H
-stretch 3000-4000 cm^-1), heights relative to the strongest peak overall, and, with --plot, writes <run>/spectrum_xyz.png
+stretch 3000-4300 cm^-1, wide enough for an upper polariton), heights relative to the strongest peak overall, and, with --plot, writes <run>/spectrum_xyz.png
 (or all runs in one figure with --out FILE).
 
 Usage:
@@ -27,7 +27,7 @@ import numpy as np
 
 C_CM_FS = 2.99792458e-5        # speed of light in cm/fs
 PAD = 8
-BANDS = {"intermolecular": (50, 1000), "bend": (1300, 1900), "O-H stretch": (3000, 4000)}
+BANDS = {"intermolecular": (50, 1000), "bend": (1300, 1900), "O-H stretch": (3000, 4300)}
 
 
 def load(run, skip=0):
@@ -83,7 +83,7 @@ def main():
                                     gridspec_kw=dict(width_ratios=[1.3, 1]))
             for i, (r, f, p) in enumerate(rows):
                 off = (len(rows) - 1 - i) * 1.2
-                for ax, (lo, hi) in zip(axs, [(0, 2000), (3000, 4000)]):
+                for ax, (lo, hi) in zip(axs, [(0, 2000), (3000, 4300)]):
                     m = (f > lo) & (f < hi)
                     ax.plot(f[m], p[m] / p[m].max() + off, lw=1.4)
                     ax.set_xlim(lo, hi)
